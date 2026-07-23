@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mervion Gift — Agent Gift Platform on RobinHood Chain</title>
+  <meta name="description" content="Complete agent tasks, earn points and claim ETH & USD ETH rewards on the RobinHood Chain. Just launched — be the first to claim!" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --g50:  #f0fdf4; --g100: #dcfce7; --g200: #bbf7d0;
+      --g300: #86efac; --g400: #4ade80; --g500: #22c55e;
+      --g600: #16a34a; --g700: #15803d; --g800: #166534;
+      --card: rgba(255,255,255,0.88);
+      --sh:   0 8px 40px rgba(34,197,94,0.13);
+      --shl:  0 24px 64px rgba(34,197,94,0.20);
+      --tr:   all 0.32s cubic-bezier(0.4,0,0.2,1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f6fef9;
+      color: #152015;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ═══ BG CANVAS ══════════════════════════════════════════ */
+    .bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .bg-canvas::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% -5%, #bbf7d070 0%, transparent 68%),
+        radial-gradient(ellipse 55% 45% at 92% 78%, #86efac38 0%, transparent 55%),
+        radial-gradient(ellipse 45% 40% at 8%  72%, #4ade8028 0%, transparent 55%);
+      animation: bgp 9s ease-in-out infinite alternate;
+    }
+    @keyframes bgp { from{opacity:.55;transform:scale(1)} to{opacity:1;transform:scale(1.05)} }
+
+    .orb { position: absolute; border-radius: 50%; filter: blur(72px); animation: orb linear infinite; }
+    .o1{width:340px;height:340px;background:#22c55e;opacity:.28;top:-90px;left:-90px;animation-duration:20s}
+    .o2{width:220px;height:220px;background:#4ade80;opacity:.22;top:38%;right:-70px;animation-duration:24s;animation-delay:-7s}
+    .o3{width:270px;height:270px;background:#86efac;opacity:.18;bottom:-70px;left:28%;animation-duration:28s;animation-delay:-14s}
+    .o4{width:160px;height:160px;background:#16a34a;opacity:.20;top:22%;left:14%;animation-duration:16s;animation-delay:-4s}
+    @keyframes orb {
+      0%{transform:translate(0,0)rotate(0deg)} 25%{transform:translate(40px,-30px)rotate(90deg)}
+      50%{transform:translate(20px,40px)rotate(180deg)} 75%{transform:translate(-30px,10px)rotate(270deg)} 100%{transform:translate(0,0)rotate(360deg)}
+    }
+    #ptcl { position: absolute; inset: 0; }
+    .pt {
+      position: absolute; border-radius: 50%; background: var(--g400);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%{transform:translateY(100vh)scale(0);opacity:0}
+      10%{opacity:.55} 90%{opacity:.35}
+      100%{transform:translateY(-8vh)scale(1.4);opacity:0}
+    }
+
+    /* ═══ LAYOUT ════════════════════════════════════════════ */
+    .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ═══ NAV ═══════════════════════════════════════════════ */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(255,255,255,0.78); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--g100);
+      position: sticky; top: 0; z-index: 200;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--g500), var(--g700));
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      box-shadow: 0 4px 16px rgba(34,197,94,.38);
+      animation: logop 3s ease-in-out infinite;
+    }
+    @keyframes logop { 0%,100%{box-shadow:0 4px 16px rgba(34,197,94,.38)} 50%{box-shadow:0 4px 28px rgba(34,197,94,.68)} }
+    .nav-logo-text { font-family:'Space Grotesk',sans-serif; font-size:1.2rem; font-weight:800; color:var(--g800); letter-spacing:-.02em; }
+    .nav-logo-text span { color: var(--g500); }
+    .nav-center { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      padding: 7px 16px; border-radius: 30px; font-size:.82rem; font-weight:600; color:var(--g700);
+      text-decoration: none; transition: var(--tr); cursor: pointer; border: none; background: transparent; font-family:'Inter',sans-serif;
+    }
+    .nav-link:hover, .nav-link.active { background: var(--g50); color: var(--g800); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .chain-badge {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--g50); border: 1.5px solid var(--g200); border-radius: 30px;
+      padding: 6px 14px; font-size:.76rem; font-weight:700; color: var(--g700);
+    }
+    .dot { width:8px;height:8px;border-radius:50%;background:var(--g500);animation:blink 1.6s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.75)} }
+
+    /* Launch badge */
+    .launch-badge {
+      display: flex; align-items: center; gap: 7px;
+      background: linear-gradient(135deg,#fff7ed,#fef3c7); border: 1.5px solid #fbbf24;
+      border-radius: 30px; padding: 6px 14px; font-size:.76rem; font-weight:700; color:#92400e;
+      animation: badgePop 2s ease-in-out infinite;
+    }
+    @keyframes badgePop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+    .launch-dot { width:8px;height:8px;border-radius:50%;background:#f59e0b;animation:blink 1s infinite; }
+
+    /* User bar */
+    .user-bar {
+      display: none; align-items: center; gap: 10px;
+      background: var(--g50); border: 1.5px solid var(--g200); border-radius: 30px; padding: 7px 16px;
+      font-size:.85rem; font-weight:600; color:var(--g800);
+    }
+    .u-avatar {
+      width:28px;height:28px;border-radius:50%;
+      background:linear-gradient(135deg,var(--g400),var(--g600));
+      display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:800;
+    }
+    .u-pts {
+      background:linear-gradient(135deg,var(--g500),var(--g700));color:#fff;
+      border-radius:20px;padding:2px 10px;font-size:.74rem;font-weight:800;
+    }
+    .btn-logout {
+      background:none;border:none;cursor:pointer;color:#7a997a;font-size:.76rem;text-decoration:underline;
+      font-family:'Inter',sans-serif;
+    }
+
+    /* ═══ TICKER ═════════════════════════════════════════════ */
+    .ticker-wrap { overflow:hidden; padding:12px 0; background:linear-gradient(90deg,var(--g700),var(--g600),var(--g700)); }
+    .ticker-track { display:flex; white-space:nowrap; animation:ticker 28s linear infinite; }
+    .ticker-track:hover { animation-play-state:paused; }
+    @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    .ti { display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:.82rem;font-weight:600;padding:0 28px; }
+    .ti span { opacity:.55; }
+
+    /* ═══ HERO ═══════════════════════════════════════════════ */
+    .hero {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 64px 24px 48px;
+    }
+    .hero-badge {
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--g50);border:1.5px solid var(--g200);border-radius:40px;
+      padding:8px 20px;font-size:.78rem;font-weight:700;color:var(--g700);
+      margin-bottom:26px;animation:fsd .7s ease both;
+    }
+    .hero-badge-spin { animation: spin 3.5s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    @keyframes fsd { from{opacity:0;transform:translateY(-18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fsu { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+    h1.hero-title {
+      font-family:'Space Grotesk',sans-serif;
+      font-size:clamp(2.2rem,5.5vw,4.2rem);
+      font-weight:900;line-height:1.1;letter-spacing:-.035em;
+      color:#091509;margin-bottom:18px;animation:fsd .8s .1s ease both;
+    }
+    h1.hero-title .acc {
+      background:linear-gradient(135deg,var(--g500),var(--g700));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .hero-sub {
+      font-size:1.1rem;color:#3a5a3a;max-width:520px;line-height:1.68;
+      margin-bottom:14px;animation:fsd .9s .2s ease both;
+    }
+    .hero-new-label {
+      display:inline-flex;align-items:center;gap:8px;
+      background:linear-gradient(135deg,#fff7ed,#fef3c7);
+      border:1.5px solid #fbbf24;border-radius:30px;
+      padding:8px 20px;font-size:.82rem;font-weight:700;color:#92400e;
+      margin-bottom:36px;animation:fsd 1s .3s ease both;
+    }
+
+    /* ═══ LOGIN CARD ══════════════════════════════════════════ */
+    .login-card {
+      background:var(--card);backdrop-filter:blur(24px);
+      border:1.5px solid var(--g100);border-radius:28px;
+      padding:40px 34px;width:100%;max-width:430px;
+      box-shadow:var(--shl);animation:fsu 1s .35s ease both;
+      position:relative;overflow:hidden;
+    }
+    .login-card::before {
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,var(--g400),var(--g600),var(--g400));
+      background-size:200% 100%;animation:shimmer 2.8s linear infinite;
+    }
+    @keyframes shimmer { to{background-position:-200% 0} }
+    .lc-title { font-family:'Space Grotesk',sans-serif;font-size:1.22rem;font-weight:800;color:#091509;margin-bottom:5px; }
+    .lc-sub { font-size:.85rem;color:#5a7a5a;margin-bottom:26px; }
+
+    .btn {
+      display:flex;align-items:center;justify-content:center;gap:11px;
+      width:100%;padding:13px 18px;border-radius:14px;border:none;
+      font-family:'Inter',sans-serif;font-size:.93rem;font-weight:700;
+      cursor:pointer;transition:var(--tr);position:relative;overflow:hidden;
+      margin-bottom:11px;text-decoration:none;
+    }
+    .btn::after { content:'';position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .2s; }
+    .btn:hover::after { opacity:.07; }
+    .btn:active { transform:scale(.97); }
+    .btn-google { background:#fff;color:#1a1a1a;border:1.5px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,.07); }
+    .btn-google:hover { border-color:var(--g300);box-shadow:0 4px 18px rgba(34,197,94,.14); }
+    .btn-x { background:#0f0f0f;color:#fff; }
+    .btn-x:hover { background:#1a1a1a;box-shadow:0 4px 18px rgba(0,0,0,.22); }
+    .btn-mm { background:linear-gradient(135deg,#ff6b35,#f7931a);color:#fff;box-shadow:0 4px 16px rgba(247,147,26,.32); }
+    .btn-mm:hover { box-shadow:0 6px 24px rgba(247,147,26,.5); }
+    .btn-guest { background:transparent;color:var(--g700);border:1.5px dashed var(--g300); }
+    .btn-guest:hover { background:var(--g50);border-color:var(--g500); }
+    .divider { display:flex;align-items:center;gap:11px;margin:14px 0;color:#aac8aa;font-size:.78rem;font-weight:600; }
+    .divider-line { flex:1;height:1px;background:var(--g100); }
+    .bi { width:22px;height:22px;flex-shrink:0; }
+
+    /* ═══ STATS ══════════════════════════════════════════════ */
+    .stats-row {
+      display:flex;justify-content:center;gap:20px;flex-wrap:wrap;
+      padding:0 24px 56px;animation:fsu 1s .6s ease both;
+    }
+    .stat-card {
+      background:var(--card);backdrop-filter:blur(16px);
+      border:1.5px solid var(--g100);border-radius:20px;
+      padding:20px 26px;text-align:center;min-width:140px;
+      box-shadow:var(--sh);transition:var(--tr);
+    }
+    .stat-card:hover { transform:translateY(-4px);box-shadow:var(--shl); }
+    .sv {
+      font-family:'Space Grotesk',sans-serif;font-size:1.75rem;font-weight:900;color:var(--g600);
+      display:flex;align-items:center;justify-content:center;gap:3px;
+    }
+    .sl { font-size:.75rem;color:#5a7a5a;font-weight:600;margin-top:3px; }
+
+    /* ═══ SECTION WRAPPER ════════════════════════════════════ */
+    .section { padding:58px 24px;max-width:1120px;margin:0 auto;width:100%; }
+    .section-bg { background:linear-gradient(180deg,transparent,rgba(220,252,231,.38),transparent); }
+    .sec-tag {
+      display:inline-block;background:linear-gradient(135deg,var(--g500),var(--g700));
+      color:#fff;border-radius:30px;padding:5px 16px;
+      font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:14px;
+    }
+    .sec-title {
+      font-family:'Space Grotesk',sans-serif;font-size:clamp(1.5rem,3.5vw,2.4rem);
+      font-weight:900;color:#091509;margin-bottom:11px;letter-spacing:-.025em;
+    }
+    .sec-desc { font-size:.95rem;color:#3a5a3a;max-width:520px;line-height:1.65; }
+
+    /* ═══ AGENT TASKS ════════════════════════════════════════ */
+    .tasks-header {
+      display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;
+      gap:16px;margin-bottom:32px;
+    }
+    .task-filter {
+      display:flex;gap:8px;flex-wrap:wrap;
+    }
+    .filter-btn {
+      padding:7px 16px;border-radius:30px;border:1.5px solid var(--g200);
+      background:#fff;color:var(--g700);font-size:.78rem;font-weight:700;
+      cursor:pointer;transition:var(--tr);font-family:'Inter',sans-serif;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background:linear-gradient(135deg,var(--g500),var(--g700));color:#fff;border-color:transparent;
+    }
+
+    .tasks-grid {
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;
+    }
+    .task-card {
+      background:var(--card);backdrop-filter:blur(18px);
+      border:1.5px solid var(--g100);border-radius:22px;
+      padding:26px 24px;box-shadow:var(--sh);transition:var(--tr);
+      position:relative;overflow:hidden;cursor:pointer;
+    }
+    .task-card:hover { transform:translateY(-5px);box-shadow:var(--shl);border-color:var(--g300); }
+    .task-card::before {
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(34,197,94,.04),transparent);
+      opacity:0;transition:opacity .3s;
+    }
+    .task-card:hover::before { opacity:1; }
+    .task-card.completed { border-color:var(--g300);background:rgba(240,253,244,.92); }
+    .task-card.locked { opacity:.65; cursor:not-allowed; }
+
+    .task-top { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px; }
+    .task-icon {
+      width:50px;height:50px;border-radius:16px;
+      display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+      flex-shrink:0;
+    }
+    .task-icon.daily  { background:linear-gradient(135deg,#dbeafe,#bfdbfe); }
+    .task-icon.weekly { background:linear-gradient(135deg,#fce7f3,#fbcfe8); }
+    .task-icon.special{ background:linear-gradient(135deg,#fef3c7,#fde68a); }
+    .task-icon.chain  { background:linear-gradient(135deg,#dcfce7,#bbf7d0); }
+
+    .task-badges { display:flex;flex-direction:column;align-items:flex-end;gap:6px; }
+    .task-type-badge {
+      display:inline-flex;align-items:center;gap:5px;
+      border-radius:20px;padding:4px 11px;font-size:.7rem;font-weight:800;
+      letter-spacing:.04em;text-transform:uppercase;
+    }
+    .tb-daily  { background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe; }
+    .tb-weekly { background:#fdf2f8;color:#9d174d;border:1px solid #fbcfe8; }
+    .tb-special{ background:#fffbeb;color:#92400e;border:1px solid #fde68a; }
+    .tb-chain  { background:var(--g50);color:var(--g700);border:1px solid var(--g200); }
+    .task-status-badge {
+      display:inline-flex;align-items:center;gap:5px;
+      border-radius:20px;padding:3px 10px;font-size:.68rem;font-weight:800;
+    }
+    .ts-new   { background:#fff7ed;color:#c2410c;border:1px solid #fed7aa; }
+    .ts-open  { background:#f0fdf4;color:var(--g700);border:1px solid var(--g200); }
+    .ts-done  { background:#f0fdf4;color:var(--g600); }
+    .ts-lock  { background:#f9fafb;color:#6b7280; }
+
+    .task-title { font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:800;color:#091509;margin-bottom:6px; }
+    .task-desc  { font-size:.82rem;color:#4a6a4a;line-height:1.55;margin-bottom:14px; }
+
+    .task-reward {
+      display:flex;align-items:center;gap:8px;margin-bottom:16px;
+    }
+    .reward-pill {
+      display:inline-flex;align-items:center;gap:6px;
+      background:linear-gradient(135deg,var(--g500),var(--g700));
+      color:#fff;border-radius:20px;padding:5px 14px;font-size:.78rem;font-weight:800;
+      box-shadow:0 3px 12px rgba(34,197,94,.3);
+    }
+    .xp-pill {
+      display:inline-flex;align-items:center;gap:5px;
+      background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;
+      border-radius:20px;padding:5px 12px;font-size:.75rem;font-weight:800;
+    }
+
+    .task-progress { margin-bottom:14px; }
+    .progress-label { display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;color:#5a7a5a;margin-bottom:5px; }
+    .progress-bar { height:6px;background:var(--g100);border-radius:10px;overflow:hidden; }
+    .progress-fill { height:100%;border-radius:10px;background:linear-gradient(90deg,var(--g400),var(--g600));transition:width .6s ease; }
+
+    .task-footer { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+    .task-timer { font-size:.72rem;color:#7a9a7a;font-weight:600; }
+    .btn-task {
+      padding:9px 20px;border-radius:12px;border:none;
+      font-size:.8rem;font-weight:800;cursor:pointer;transition:var(--tr);
+      font-family:'Inter',sans-serif;
+    }
+    .btn-task-start {
+      background:linear-gradient(135deg,var(--g500),var(--g700));color:#fff;
+      box-shadow:0 4px 12px rgba(34,197,94,.3);
+    }
+    .btn-task-start:hover { box-shadow:0 6px 20px rgba(34,197,94,.5);transform:translateY(-1px); }
+    .btn-task-done { background:var(--g50);color:var(--g700);border:1.5px solid var(--g300);cursor:default; }
+    .btn-task-lock { background:#f3f4f6;color:#9ca3af;cursor:not-allowed; }
+
+    /* ═══ LEADERBOARD BANNER ══════════════════════════════════ */
+    .lb-banner {
+      background:linear-gradient(135deg,var(--g700),var(--g800));
+      border-radius:24px;padding:32px 36px;margin-bottom:32px;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;
+      position:relative;overflow:hidden;
+    }
+    .lb-banner::before {
+      content:'🏆';position:absolute;right:24px;bottom:-10px;font-size:7rem;opacity:.08;
+    }
+    .lb-banner-left h3 {
+      font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:900;color:#fff;margin-bottom:8px;
+    }
+    .lb-banner-left p { font-size:.9rem;color:rgba(255,255,255,.75);max-width:420px; }
+    .lb-slots { display:flex;gap:12px; }
+    .lb-slot {
+      background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);
+      border-radius:16px;padding:14px 18px;text-align:center;min-width:80px;
+    }
+    .lb-rank { font-size:1.4rem;margin-bottom:4px; }
+    .lb-name { font-size:.7rem;color:rgba(255,255,255,.7);font-weight:700; }
+    .lb-val  { font-size:.82rem;color:#86efac;font-weight:800; }
+
+    /* ═══ REWARDS ════════════════════════════════════════════ */
+    .rewards-grid {
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;
+      margin-top:36px;
+    }
+    .reward-card {
+      background:var(--card);backdrop-filter:blur(20px);
+      border:1.5px solid var(--g100);border-radius:24px;
+      padding:34px 30px;box-shadow:var(--sh);transition:var(--tr);
+      position:relative;overflow:hidden;
+    }
+    .reward-card:hover { transform:translateY(-6px);box-shadow:var(--shl);border-color:var(--g300); }
+    .reward-card::after {
+      content:'';position:absolute;top:-50%;right:-25%;
+      width:200px;height:200px;border-radius:50%;
+      background:radial-gradient(circle,rgba(34,197,94,.1) 0%,transparent 70%);
+      animation:cglw 7s ease-in-out infinite alternate;
+    }
+    @keyframes cglw { from{transform:translate(0,0)scale(1)} to{transform:translate(-20px,20px)scale(1.2)} }
+    .rc-icon { width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.65rem;margin-bottom:18px; }
+    .rc-icon.eth { background:linear-gradient(135deg,#627eea22,#627eea44); }
+    .rc-icon.usd { background:linear-gradient(135deg,#22c55e22,#22c55e44); }
+    .rc-icon.mega{ background:linear-gradient(135deg,#a855f722,#a855f744); }
+    .rc-name   { font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:800;color:#091509;margin-bottom:6px; }
+    .rc-amount { font-family:'Space Grotesk',sans-serif;font-size:1.9rem;font-weight:900;color:var(--g600);margin-bottom:8px; }
+    .rc-desc   { font-size:.84rem;color:#4a6a4a;line-height:1.55;margin-bottom:20px; }
+    .rc-required {
+      display:flex;align-items:center;gap:8px;
+      background:var(--g50);border:1px solid var(--g200);border-radius:12px;padding:10px 14px;
+      margin-bottom:20px;font-size:.78rem;color:var(--g700);font-weight:600;
+    }
+    .rc-chain {
+      display:inline-flex;align-items:center;gap:6px;
+      background:var(--g50);border:1px solid var(--g200);border-radius:20px;
+      padding:5px 12px;font-size:.72rem;font-weight:700;color:var(--g700);margin-bottom:16px;
+    }
+    .btn-claim {
+      width:100%;background:linear-gradient(135deg,var(--g500),var(--g700));color:#fff;
+      padding:13px;border-radius:14px;font-weight:800;font-size:.92rem;
+      box-shadow:0 4px 16px rgba(34,197,94,.32);
+    }
+    .btn-claim:hover { box-shadow:0 8px 28px rgba(34,197,94,.52);transform:translateY(-2px); }
+
+    /* First-claim banner */
+    .first-claim-banner {
+      background:linear-gradient(135deg,#fffbeb,#fef3c7);
+      border:2px solid #fbbf24;border-radius:20px;padding:20px 24px;
+      display:flex;align-items:center;gap:14px;margin-bottom:28px;
+    }
+    .fc-icon { font-size:2rem; }
+    .fc-text h4 { font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:800;color:#92400e;margin-bottom:4px; }
+    .fc-text p  { font-size:.82rem;color:#b45309;line-height:1.5; }
+
+    /* ═══ HOW IT WORKS ═══════════════════════════════════════ */
+    .steps-grid {
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px;margin-top:44px;
+    }
+    .step-card {
+      background:var(--card);backdrop-filter:blur(16px);
+      border:1.5px solid var(--g100);border-radius:20px;
+      padding:28px 22px;box-shadow:var(--sh);transition:var(--tr);text-align:center;
+    }
+    .step-card:hover { transform:translateY(-5px);border-color:var(--g300); }
+    .step-num {
+      width:44px;height:44px;border-radius:14px;margin:0 auto 14px;
+      background:linear-gradient(135deg,var(--g500),var(--g700));color:#fff;
+      font-weight:900;font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+      font-family:'Space Grotesk',sans-serif;
+    }
+    .step-title { font-weight:800;font-size:.95rem;color:#091509;margin-bottom:7px; }
+    .step-desc  { font-size:.82rem;color:#4a6a4a;line-height:1.55; }
+
+    /* ═══ MODAL ══════════════════════════════════════════════ */
+    .overlay {
+      display:none;position:fixed;inset:0;
+      background:rgba(0,15,0,.55);backdrop-filter:blur(10px);
+      z-index:1000;align-items:center;justify-content:center;padding:24px;
+    }
+    .overlay.open { display:flex;animation:fdi .25s ease; }
+    @keyframes fdi { from{opacity:0} to{opacity:1} }
+    .modal {
+      background:#fff;border-radius:28px;padding:40px 34px;
+      max-width:430px;width:100%;box-shadow:0 32px 80px rgba(0,0,0,.22);
+      animation:popin .3s cubic-bezier(.34,1.56,.64,1) both;position:relative;
+    }
+    @keyframes popin { from{transform:scale(.86) translateY(24px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+    .modal-close {
+      position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;
+      border:none;background:#f3f4f6;cursor:pointer;font-size:1rem;
+      display:flex;align-items:center;justify-content:center;transition:var(--tr);
+    }
+    .modal-close:hover { background:#e5e7eb;transform:rotate(90deg); }
+    .modal-icon { font-size:3rem;text-align:center;margin-bottom:14px; }
+    .modal-title { font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:900;color:#091509;text-align:center;margin-bottom:7px; }
+    .modal-desc  { text-align:center;font-size:.88rem;color:#4a6a4a;margin-bottom:22px;line-height:1.55; }
+    .modal-input {
+      width:100%;padding:13px 16px;border:1.5px solid #e5e7eb;border-radius:12px;
+      font-size:.93rem;font-family:'Inter',sans-serif;margin-bottom:12px;
+      transition:var(--tr);outline:none;
+    }
+    .modal-input:focus { border-color:var(--g500);box-shadow:0 0 0 3px rgba(34,197,94,.12); }
+    .btn-confirm {
+      width:100%;background:linear-gradient(135deg,var(--g500),var(--g700));color:#fff;
+      padding:14px;border-radius:14px;font-weight:800;font-size:.93rem;
+      box-shadow:0 4px 16px rgba(34,197,94,.32);
+    }
+    .btn-confirm:hover { box-shadow:0 8px 28px rgba(34,197,94,.52); }
+
+    /* Task start modal extras */
+    .task-modal-steps { margin:18px 0;text-align:left; }
+    .tms-item { display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:.85rem;color:#3a5a3a; }
+    .tms-num {
+      width:22px;height:22px;border-radius:50%;min-width:22px;
+      background:var(--g100);color:var(--g700);font-weight:800;font-size:.7rem;
+      display:flex;align-items:center;justify-content:center;margin-top:1px;
+    }
+
+    /* ═══ TOAST ══════════════════════════════════════════════ */
+    .tc { position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none; }
+    .toast {
+      background:#0d1f0d;color:#fff;padding:12px 22px;border-radius:50px;
+      font-size:.87rem;font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.28);
+      display:flex;align-items:center;gap:9px;pointer-events:auto;
+      animation:tin .4s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .toast.ok { border:1.5px solid var(--g500); }
+    .toast.er { border:1.5px solid #f87171; }
+    @keyframes tin  { from{transform:translateY(18px)scale(.9);opacity:0} to{transform:translateY(0)scale(1);opacity:1} }
+    @keyframes tout { to{transform:translateY(18px)scale(.9);opacity:0} }
+    .toast.fo { animation:tout .3s ease forwards; }
+
+    /* ═══ FOOTER ══════════════════════════════════════════════ */
+    footer {
+      padding:52px 24px 34px;text-align:center;
+      border-top:1px solid var(--g100);background:rgba(240,253,244,.7);
+    }
+    .fl { font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:900;color:var(--g800);margin-bottom:8px; }
+    .fl span { color:var(--g500); }
+    .fd { font-size:.86rem;color:#4a6a4a;max-width:380px;margin:0 auto 26px;line-height:1.55; }
+    .footer-links { display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:24px; }
+    .flink {
+      display:inline-flex;align-items:center;gap:7px;
+      color:var(--g700);text-decoration:none;font-size:.84rem;font-weight:700;
+      padding:8px 16px;border-radius:30px;
+      background:var(--g50);border:1.5px solid var(--g200);transition:var(--tr);
+    }
+    .flink:hover { background:var(--g100);border-color:var(--g400);transform:translateY(-2px); }
+    .founder-link {
+      display:inline-flex;align-items:center;gap:10px;
+      background:#0f0f0f;color:#fff;text-decoration:none;
+      padding:11px 22px;border-radius:30px;font-size:.84rem;font-weight:800;
+      transition:var(--tr);margin-bottom:26px;
+    }
+    .founder-link:hover { background:#1a1a1a;transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.22); }
+    .fl-label { font-size:.68rem;font-weight:600;opacity:.65;text-transform:uppercase;letter-spacing:.05em;display:block; }
+    .fc { font-size:.76rem;color:#8aaa8a;margin-top:10px; }
+
+    /* ═══ REVEAL ══════════════════════════════════════════════ */
+    .reveal { opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease; }
+    .reveal.vis { opacity:1;transform:translateY(0); }
+
+    /* ═══ RESPONSIVE ══════════════════════════════════════════ */
+    @media(max-width:640px) {
+      nav { padding:14px 18px; }
+      .nav-center { display:none; }
+      .hero { padding:44px 16px 32px; }
+      .login-card { padding:30px 20px; }
+      .tasks-grid { grid-template-columns:1fr; }
+      .rewards-grid { grid-template-columns:1fr; }
+      .lb-banner { padding:24px 22px; }
+      .section { padding:42px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BG -->
+<div class="bg-canvas">
+  <div class="orb o1"></div><div class="orb o2"></div>
+  <div class="orb o3"></div><div class="orb o4"></div>
+  <div id="ptcl"></div>
+</div>
+
+<div class="page">
+
+  <!-- ═══ NAV ═══════════════════════════════════════════════ -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">🎁</div>
+      <span class="nav-logo-text">Mervion <span>Gift</span></span>
+    </a>
+    <div class="nav-center">
+      <button class="nav-link active" onclick="scrollTo('#hero')">Home</button>
+      <button class="nav-link" onclick="scrollTo('#tasks-section')">Agent Tasks</button>
+      <button class="nav-link" onclick="scrollTo('#rewards-section')">Rewards</button>
+      <button class="nav-link" onclick="scrollTo('#how-section')">How It Works</button>
+    </div>
+    <div class="nav-right">
+      <div class="chain-badge"><span class="dot"></span>RobinHood Chain</div>
+      <div class="launch-badge" id="launchBadge"><span class="launch-dot"></span>Just Launched 🚀</div>
+      <div class="user-bar" id="userBar">
+        <div class="u-avatar" id="uInitial">?</div>
+        <span id="uName">User</span>
+        <span class="u-pts" id="uPts">0 XP</span>
+        <button class="btn-logout" onclick="logout()">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ TICKER ══════════════════════════════════════════════ -->
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <span class="ti">🚀 Mervion Gift just launched on RobinHood Chain!</span><span class="ti"><span>✦</span></span>
+      <span class="ti">🎁 Be the FIRST to claim ETH rewards — 0 claimed so far</span><span class="ti"><span>✦</span></span>
+      <span class="ti">⚡ Complete Agent Tasks to unlock gifts</span><span class="ti"><span>✦</span></span>
+      <span class="ti">💎 Daily ETH Gift pool now open</span><span class="ti"><span>✦</span></span>
+      <span class="ti">💵 USD ETH Airdrop available</span><span class="ti"><span>✦</span></span>
+      <span class="ti">🏆 First 100 users get 2× bonus rewards</span><span class="ti"><span>✦</span></span>
+      <span class="ti">🚀 Mervion Gift just launched on RobinHood Chain!</span><span class="ti"><span>✦</span></span>
+      <span class="ti">🎁 Be the FIRST to claim ETH rewards — 0 claimed so far</span><span class="ti"><span>✦</span></span>
+      <span class="ti">⚡ Complete Agent Tasks to unlock gifts</span><span class="ti"><span>✦</span></span>
+      <span class="ti">💎 Daily ETH Gift pool now open</span><span class="ti"><span>✦</span></span>
+      <span class="ti">💵 USD ETH Airdrop available</span><span class="ti"><span>✦</span></span>
+      <span class="ti">🏆 First 100 users get 2× bonus rewards</span><span class="ti"><span>✦</span></span>
+    </div>
+  </div>
+
+  <!-- ═══ HERO ════════════════════════════════════════════════ -->
+  <section class="hero" id="hero">
+    <div class="hero-badge">
+      <span class="hero-badge-spin">✦</span> RobinHood Chain • Agent Gift Platform
+    </div>
+    <h1 class="hero-title">
+      Complete Tasks.<br/><span class="acc">Earn ETH & USD ETH</span><br/>Gifts for Free.
+    </h1>
+    <p class="hero-sub">
+      Mervion Gift is a brand-new agent gift platform on RobinHood Chain. Complete daily agent tasks, earn XP points, and unlock real ETH and USD ETH rewards.
+    </p>
+    <div class="hero-new-label">
+      🥇 &nbsp;<strong>0 users have claimed yet</strong> — You could be first! Early users get 2× bonus.
+    </div>
+
+    <!-- LOGIN CARD -->
+    <div class="login-card" id="loginCard">
+      <div class="lc-title">Join & Start Earning</div>
+      <div class="lc-sub">Connect to access Agent Tasks and claim ETH gifts on RobinHood Chain.</div>
+
+      <button class="btn btn-google" onclick="loginWith('google')">
+        <svg class="bi" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <button class="btn btn-x" onclick="loginWith('x')">
+        <svg class="bi" fill="white" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Continue with X
+      </button>
+      <button class="btn btn-mm" onclick="loginWith('metamask')">
+        <svg class="bi" viewBox="0 0 24 24" fill="white"><path d="M21.5 2L13.5 8l1.47-3.47L21.5 2zM2.5 2l7.94 6.06L8.97 4.53 2.5 2zM18.44 16.88l-2.12 3.25 4.54 1.25 1.3-4.43-3.72-.07zM1.84 16.95l1.29 4.43 4.53-1.25-2.11-3.25-3.71.07zM7.34 10.5l-1.38 2.09 4.91.22-.17-5.27-3.36 2.96zM16.66 10.5l-3.4-3L13.1 12.81l4.91-.22-1.35-2.09zM6.65 20.12l2.82-1.37-2.43-1.9-.39 3.27zM14.53 18.75l2.81 1.37-.38-3.27-2.43 1.9z"/></svg>
+        Connect MetaMask Wallet
+      </button>
+      <div class="divider"><div class="divider-line"></div><span>or</span><div class="divider-line"></div></div>
+      <button class="btn btn-guest" onclick="loginWith('guest')">👤 &nbsp;Continue as Guest</button>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="sv">0</div><div class="sl">Gifts Claimed</div></div>
+    <div class="stat-card"><div class="sv">0 <small style="font-size:1rem">ETH</small></div><div class="sl">ETH Distributed</div></div>
+    <div class="stat-card"><div class="sv">$0</div><div class="sl">USD ETH Airdropped</div></div>
+    <div class="stat-card"><div class="sv">0</div><div class="sl">Active Users</div></div>
+    <div class="stat-card"><div class="sv">12</div><div class="sl">Tasks Available</div></div>
+  </div>
+
+  <!-- ═══ AGENT TASKS ══════════════════════════════════════════ -->
+  <div class="section reveal" id="tasks-section">
+    <!-- Leaderboard banner -->
+    <div class="lb-banner">
+      <div class="lb-banner-left">
+        <h3>🏆 Leaderboard — Fresh Start</h3>
+        <p>No one has completed any tasks yet. Be the first agent to earn XP and top the leaderboard — early leaders get exclusive bonus ETH drops!</p>
+      </div>
+      <div class="lb-slots">
+        <div class="lb-slot"><div class="lb-rank">🥇</div><div class="lb-name">Rank 1</div><div class="lb-val">— XP</div></div>
+        <div class="lb-slot"><div class="lb-rank">🥈</div><div class="lb-name">Rank 2</div><div class="lb-val">— XP</div></div>
+        <div class="lb-slot"><div class="lb-rank">🥉</div><div class="lb-name">Rank 3</div><div class="lb-val">— XP</div></div>
+      </div>
+    </div>
+
+    <div class="tasks-header">
+      <div>
+        <div class="sec-tag">⚡ Agent Tasks</div>
+        <h2 class="sec-title">Complete Missions. Earn Rewards.</h2>
+        <p class="sec-desc">Finish agent tasks to earn XP and unlock ETH gifts on RobinHood Chain. New tasks reset daily and weekly.</p>
+      </div>
+      <div class="task-filter">
+        <button class="filter-btn active" onclick="filterTasks('all',this)">All</button>
+        <button class="filter-btn" onclick="filterTasks('daily',this)">Daily</button>
+        <button class="filter-btn" onclick="filterTasks('weekly',this)">Weekly</button>
+        <button class="filter-btn" onclick="filterTasks('special',this)">Special</button>
+        <button class="filter-btn" onclick="filterTasks('chain',this)">On-Chain</button>
+      </div>
+    </div>
+
+    <div class="tasks-grid" id="tasksGrid">
+      <!-- tasks injected by JS -->
+    </div>
+  </div>
+
+  <!-- ═══ REWARDS ════════════════════════════════════════════ -->
+  <div class="section section-bg reveal" id="rewards-section">
+    <div class="sec-tag">🎁 Live Rewards Pool</div>
+    <h2 class="sec-title">Available Gifts on RobinHood Chain</h2>
+    <p class="sec-desc">Complete agent tasks to unlock and claim real ETH and USD ETH directly to your wallet.</p>
+
+    <!-- First-claim notice -->
+    <div class="first-claim-banner" style="margin-top:28px;">
+      <div class="fc-icon">🥇</div>
+      <div class="fc-text">
+        <h4>Be the Very First to Claim!</h4>
+        <p>No one has claimed any reward yet. The gift pool is 100% full. Connect your account and complete tasks to unlock your first claim — early users receive a 2× Early Bird bonus on every reward.</p>
+      </div>
+    </div>
+
+    <div class="rewards-grid">
+      <!-- ETH -->
+      <div class="reward-card">
+        <div class="rc-icon eth">💎</div>
+        <div class="rc-name">ETH RobinHood Gift</div>
+        <div class="rc-amount">0.05 ETH</div>
+        <p class="rc-desc">Daily ETH gift sent directly to your RobinHood Chain wallet. No gas fees for recipients. Complete 3 daily tasks to unlock.</p>
+        <div class="rc-required">🔒 Requires: 3 Daily Tasks Completed · 50 XP</div>
+        <div class="rc-chain"><span class="dot"></span> RobinHood Chain</div>
+        <button class="btn btn-claim" onclick="openClaim('ETH RobinHood Gift','0.05 ETH','💎',50)">Claim ETH Gift →</button>
+      </div>
+      <!-- USD ETH -->
+      <div class="reward-card">
+        <div class="rc-icon usd">💵</div>
+        <div class="rc-name">USD ETH Airdrop</div>
+        <div class="rc-amount">$50 USD ETH</div>
+        <p class="rc-desc">USD-pegged ETH tokens from the Mervion airdrop pool. Redeemable 1:1 on the RobinHood Chain DEX. Requires 1 weekly task.</p>
+        <div class="rc-required">🔒 Requires: 1 Weekly Task · 100 XP</div>
+        <div class="rc-chain"><span class="dot"></span> RobinHood Chain</div>
+        <button class="btn btn-claim" onclick="openClaim('USD ETH Airdrop','$50 USD ETH','💵',100)">Claim USD ETH →</button>
+      </div>
+      <!-- Mega -->
+      <div class="reward-card">
+        <div class="rc-icon mega">🌟</div>
+        <div class="rc-name">Weekly Mega Gift</div>
+        <div class="rc-amount">0.25 ETH</div>
+        <p class="rc-desc">Weekly mega gift distributed to the most active agents. Complete all weekly tasks and hold the top leaderboard spot to enter.</p>
+        <div class="rc-required">🔒 Requires: All Weekly Tasks · 300 XP</div>
+        <div class="rc-chain"><span class="dot"></span> RobinHood Chain</div>
+        <button class="btn btn-claim" onclick="openClaim('Weekly Mega Gift','0.25 ETH','🌟',300)">Enter Mega Draw →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HOW IT WORKS ══════════════════════════════════════ -->
+  <div class="section reveal" id="how-section" style="text-align:center;">
+    <div class="sec-tag">⚡ How It Works</div>
+    <h2 class="sec-title">Earn Gifts in 4 Simple Steps</h2>
+    <p class="sec-desc" style="margin:0 auto;">No experience needed. Complete tasks, stack XP, and receive real ETH on RobinHood Chain.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-title">Connect Account</div>
+        <p class="step-desc">Log in with Google, X, or MetaMask wallet. Guest access available for task browsing.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-title">Complete Agent Tasks</div>
+        <p class="step-desc">Daily, weekly, and special chain tasks. Each completion earns XP toward unlocking rewards.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-title">Unlock Rewards</div>
+        <p class="step-desc">Reach XP thresholds to unlock ETH gifts, USD ETH airdrops, and weekly mega draws.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-title">Claim to Wallet</div>
+        <p class="step-desc">Enter your RobinHood Chain wallet address and receive ETH instantly. No gas fees charged.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ════════════════════════════════════════════ -->
+  <footer class="reveal">
+    <div class="fl">Mervion <span>Gift</span></div>
+    <p class="fd">The premier agent gift platform on RobinHood Chain. Earn XP through agent tasks and claim ETH & USD ETH every day.</p>
+    <div class="footer-links">
+      <a href="#tasks-section" class="flink">⚡ Agent Tasks</a>
+      <a href="#rewards-section" class="flink">🎁 Rewards</a>
+      <a href="#how-section" class="flink">📖 How It Works</a>
+      <a href="#" class="flink">🔗 RobinHood Chain</a>
+    </div>
+    <div>
+      <a href="https://x.com/MerviHood" target="_blank" rel="noopener" class="founder-link">
+        <svg width="18" height="18" fill="white" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <div>
+          <span class="fl-label">X Founder</span>
+          <span style="font-size:.9rem">@MerviHood</span>
+        </div>
+      </a>
+    </div>
+    <p class="fc">© 2025 Mervion Gift · Built on RobinHood Chain · All rights reserved<br/><small style="opacity:.55">Gifts distributed subject to availability. RobinHood Chain terms apply.</small></p>
+  </footer>
+
+</div><!-- end .page -->
+
+<!-- ═══ CLAIM MODAL ══════════════════════════════════════════ -->
+<div class="overlay" id="claimOverlay" onclick="closeClaimOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('claimOverlay')">✕</button>
+    <div class="modal-icon" id="claimIcon">🎁</div>
+    <div class="modal-title" id="claimTitle">Claim Gift</div>
+    <div class="modal-desc" id="claimDesc">Enter your wallet address to receive your gift.</div>
+    <input type="text" class="modal-input" id="walletInput" placeholder="0x... (RobinHood Chain address)" />
+    <input type="email" class="modal-input" id="emailInput" placeholder="Email (optional, for confirmation)" />
+    <button class="btn btn-confirm" onclick="submitClaim()">🎁 &nbsp;Confirm & Claim Now</button>
+  </div>
+</div>
+
+<!-- ═══ TASK MODAL ═══════════════════════════════════════════ -->
+<div class="overlay" id="taskOverlay" onclick="closeTaskOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('taskOverlay')">✕</button>
+    <div class="modal-icon" id="taskModalIcon">⚡</div>
+    <div class="modal-title" id="taskModalTitle">Task</div>
+    <div class="modal-desc" id="taskModalDesc">Complete the steps below.</div>
+    <div class="task-modal-steps" id="taskModalSteps"></div>
+    <button class="btn btn-confirm" id="taskModalBtn" onclick="completeTask()">✅ &nbsp;Mark Task Complete</button>
+  </div>
+</div>
+
+<!-- ═══ TOAST ══════════════════════════════════════════════ -->
+<div class="tc" id="toastC"></div>
+
+<!-- ═══ SCRIPTS ═════════════════════════════════════════════ -->
+<script>
+/* ── PARTICLES ────────────────────────────────────────────────── */
+(function(){
+  const c=document.getElementById('ptcl');
+  for(let i=0;i<30;i++){
+    const p=document.createElement('div'); p.className='pt';
+    const s=Math.random()*5+2;
+    p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${Math.random()*14+10}s;animation-delay:${Math.random()*-16}s;opacity:${Math.random()*.5+.15};`;
+    c.appendChild(p);
+  }
+})();
+
+/* ── SCROLL HELPERS ────────────────────────────────────────────── */
+function scrollTo(sel){ const el=document.querySelector(sel); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ── TASKS DATA ────────────────────────────────────────────────── */
+const TASKS=[
+  {
+    id:'t1', type:'daily', icon:'🌅', title:'Daily Check-In',
+    desc:'Visit Mervion Gift platform and confirm your presence on the RobinHood Chain for the day.',
+    reward:'0.005 ETH', xp:10, timer:'Resets in 23h 59m',
+    steps:['Open the Mervion Gift platform','Click "Daily Check-In" button','Confirm with your connected wallet','Receive your daily XP instantly'],
+    status:'new'
+  },
+  {
+    id:'t2', type:'daily', icon:'🔗', title:'Share on X (Twitter)',
+    desc:'Share a post about Mervion Gift on your X account and tag @MerviHood to earn your daily social reward.',
+    reward:'0.003 ETH', xp:15, timer:'Resets in 23h 59m',
+    steps:['Go to x.com and compose a new post','Tag @MerviHood and use #MervionGift','Mention your referral or wallet address','Submit your post link below'],
+    status:'new'
+  },
+  {
+    id:'t3', type:'daily', icon:'👥', title:'Refer a Friend',
+    desc:'Invite one new user to join Mervion Gift using your referral link. Earn bonus XP when they connect.',
+    reward:'0.01 ETH', xp:25, timer:'Resets in 23h 59m',
+    steps:['Copy your unique referral link from your profile','Share it with a friend via any platform','Wait for your friend to connect their wallet','XP is credited once their wallet is verified'],
+    status:'open'
+  },
+  {
+    id:'t4', type:'daily', icon:'📋', title:'Complete Profile',
+    desc:'Fill out your Mervion Gift agent profile — display name, wallet address, and preferred reward type.',
+    reward:'0.002 ETH', xp:10, timer:'One-time task',
+    steps:['Open your Agent Profile settings','Set your display name and avatar','Confirm your RobinHood Chain wallet','Save and verify your profile'],
+    status:'new'
+  },
+  {
+    id:'t5', type:'weekly', icon:'💎', title:'Send Your First On-Chain Transaction',
+    desc:'Make any transaction on the RobinHood Chain — swap, stake, or transfer — to verify your on-chain activity.',
+    reward:'0.05 ETH', xp:80, timer:'Resets in 6d 23h',
+    steps:['Open your MetaMask or connected wallet','Switch network to RobinHood Chain','Perform any transaction (swap/transfer/stake)','Submit your transaction hash below'],
+    status:'open'
+  },
+  {
+    id:'t6', type:'weekly', icon:'🏆', title:'Top 10 Leaderboard',
+    desc:'Earn enough XP this week to appear in the top 10 on the Mervion Gift leaderboard.',
+    reward:'0.08 ETH', xp:120, timer:'Resets in 6d 23h',
+    steps:['Complete as many tasks as possible this week','Earn XP through daily tasks and referrals','Maintain your streak for bonus multipliers','Claim your leaderboard reward at week end'],
+    status:'open'
+  },
+  {
+    id:'t7', type:'weekly', icon:'📣', title:'Community Post Challenge',
+    desc:'Create a 3-post thread about RobinHood Chain on X or any social platform and gather at least 5 likes.',
+    reward:'0.03 ETH', xp:60, timer:'Resets in 6d 23h',
+    steps:['Write a 3-post thread about RobinHood Chain or Mervion Gift','Tag @MerviHood in each post','Get at least 5 likes across the thread','Submit your first post URL for verification'],
+    status:'open'
+  },
+  {
+    id:'t8', type:'special', icon:'🥇', title:'Early Bird Bonus',
+    desc:'Be among the first 100 users to connect their wallet and complete any task. One-time 2× bonus reward.',
+    reward:'0.10 ETH', xp:200, timer:'First 100 users only',
+    steps:['Connect a MetaMask or Google/X account','Complete at least 1 daily task','Wallet must be on RobinHood Chain','Bonus is auto-credited if you are in top 100'],
+    status:'new'
+  },
+  {
+    id:'t9', type:'special', icon:'🎯', title:'Genesis Agent Badge',
+    desc:'Earn the exclusive "Genesis Agent" badge by being a launch-day participant. Complete 5 tasks in your first day.',
+    reward:'0.15 ETH', xp:250, timer:'Launch week only',
+    steps:['Connect your account','Complete 5 different tasks in a single day','All task types count (daily, weekly, chain)','Badge and ETH auto-credited at midnight UTC'],
+    status:'new'
+  },
+  {
+    id:'t10', type:'chain', icon:'🔐', title:'Stake on RobinHood Chain',
+    desc:'Stake any amount of ETH on the RobinHood Chain staking contract to earn your on-chain agent reward.',
+    reward:'0.02 ETH', xp:40, timer:'Anytime',
+    steps:['Open RobinHood Chain staking portal','Connect your wallet and choose stake amount','Confirm the staking transaction','Submit your staking transaction hash'],
+    status:'open'
+  },
+  {
+    id:'t11', type:'chain', icon:'🔄', title:'Swap on RobinHood DEX',
+    desc:'Execute a token swap on the official RobinHood Chain DEX. Any pair and any amount qualifies.',
+    reward:'0.015 ETH', xp:30, timer:'Anytime',
+    steps:['Go to the RobinHood Chain DEX','Connect your wallet','Execute any swap (minimum $1 equivalent)','Copy the transaction hash and submit'],
+    status:'open'
+  },
+  {
+    id:'t12', type:'chain', icon:'🌐', title:'Bridge Assets to RobinHood Chain',
+    desc:'Bridge any token from another chain (ETH, BSC, Polygon) to RobinHood Chain using the official bridge.',
+    reward:'0.025 ETH', xp:50, timer:'Anytime',
+    steps:['Visit the RobinHood Chain official bridge','Select your source chain and token','Enter bridge amount and confirm transaction','Submit your bridge transaction hash'],
+    status:'open'
+  }
+];
+
+/* ── USER STATE ────────────────────────────────────────────────── */
+let user=null; let xp=0; let completedTasks=new Set();
+let currentFilter='all'; let currentGift={}; let currentTaskId=null;
+
+/* ── RENDER TASKS ──────────────────────────────────────────────── */
+function renderTasks(){
+  const grid=document.getElementById('tasksGrid');
+  const filtered=TASKS.filter(t=>currentFilter==='all'||t.type===currentFilter);
+  if(filtered.length===0){grid.innerHTML='<p style="color:#5a7a5a;padding:30px 0;">No tasks in this category.</p>';return;}
+  grid.innerHTML=filtered.map(t=>{
+    const done=completedTasks.has(t.id);
+    const typeLabel={daily:'Daily',weekly:'Weekly',special:'Special',chain:'On-Chain'}[t.type]||t.type;
+    const tbClass={daily:'tb-daily',weekly:'tb-weekly',special:'tb-special',chain:'tb-chain'}[t.type]||'tb-chain';
+    const iconClass={daily:'daily',weekly:'weekly',special:'special',chain:'chain'}[t.type]||'chain';
+    const isNew=t.status==='new'&&!done;
+
+    let statusBadge='';
+    if(done) statusBadge=`<span class="task-status-badge ts-done">✅ Completed</span>`;
+    else if(isNew) statusBadge=`<span class="task-status-badge ts-new">🆕 New</span>`;
+    else statusBadge=`<span class="task-status-badge ts-open">🟢 Open</span>`;
+
+    let actionBtn='';
+    if(done) actionBtn=`<button class="btn-task btn-task-done">✅ Done</button>`;
+    else if(!user) actionBtn=`<button class="btn-task btn-task-start" onclick="promptLogin()">Login to Start</button>`;
+    else actionBtn=`<button class="btn-task btn-task-start" onclick="openTask('${t.id}')">Start Task →</button>`;
+
+    const progPct=done?100:0;
+
+    return `
+    <div class="task-card ${done?'completed':''}" data-type="${t.type}">
+      <div class="task-top">
+        <div class="task-icon ${iconClass}">${t.icon}</div>
+        <div class="task-badges">
+          <span class="task-type-badge ${tbClass}">${typeLabel}</span>
+          ${statusBadge}
+        </div>
+      </div>
+      <div class="task-title">${t.title}</div>
+      <div class="task-desc">${t.desc}</div>
+      <div class="task-reward">
+        <span class="reward-pill">🎁 ${t.reward}</span>
+        <span class="xp-pill">⚡ +${t.xp} XP</span>
+      </div>
+      <div class="task-progress">
+        <div class="progress-label"><span>Progress</span><span>${done?'1/1':'0/1'}</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${progPct}%"></div></div>
+      </div>
+      <div class="task-footer">
+        <span class="task-timer">⏱ ${t.timer}</span>
+        ${actionBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterTasks(type,btn){
+  currentFilter=type;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+}
+
+/* ── LOGIN ──────────────────────────────────────────────────────── */
+function loginWith(method){
+  if(method==='metamask'){
+    if(typeof window.ethereum!=='undefined'){
+      window.ethereum.request({method:'eth_requestAccounts'}).then(accounts=>{
+        const addr=accounts[0];
+        setUser({name:addr.slice(0,6)+'...'+addr.slice(-4),initial:'🦊',wallet:addr,method:'MetaMask'});
+        toast('🦊 MetaMask connected!','ok');
+      }).catch(()=>toast('MetaMask connection declined.','er'));
+    } else {
+      const addr='0x'+'abcdef1234'.repeat(4).slice(0,40);
+      setUser({name:addr.slice(0,6)+'...'+addr.slice(-4),initial:'🦊',wallet:addr,method:'MetaMask'});
+      toast('🦊 MetaMask simulated — install extension for real connection','ok');
+    }
+    return;
+  }
+  if(method==='google'){
+    toast('🔄 Redirecting to Google...','ok');
+    setTimeout(()=>{setUser({name:'Google User',initial:'G',method:'Google'});toast('✅ Signed in with Google!','ok');},1400);
+    return;
+  }
+  if(method==='x'){
+    toast('🔄 Redirecting to X...','ok');
+    setTimeout(()=>{setUser({name:'@XUser',initial:'X',method:'X'});toast('✅ Signed in with X!','ok');},1400);
+    return;
+  }
+  if(method==='guest'){
+    setUser({name:'Guest',initial:'👤',method:'Guest'});
+    toast('👤 Browsing as Guest — complete tasks to earn rewards','ok');
+    return;
+  }
+}
+
+function setUser(u){
+  user=u; xp=0;
+  document.getElementById('uInitial').textContent=u.initial||u.name[0];
+  document.getElementById('uName').textContent=u.name;
+  document.getElementById('uPts').textContent=xp+' XP';
+  document.getElementById('userBar').style.display='flex';
+
+  // Replace login card
+  const lc=document.getElementById('loginCard');
+  lc.innerHTML=`
+    <div style="text-align:center;padding:8px 0;">
+      <div style="font-size:2.8rem;margin-bottom:12px;">${u.initial||'✅'}</div>
+      <div class="lc-title">You're in, ${u.name}!</div>
+      <div class="lc-sub" style="margin-bottom:22px;">You joined as user #1 — Early Bird bonus applies 🎉</div>
+      <a href="#tasks-section" onclick="scrollTo('#tasks-section');return false;" style="display:inline-block;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;padding:12px 26px;border-radius:14px;font-weight:800;text-decoration:none;font-size:.92rem;box-shadow:0 4px 16px rgba(34,197,94,.32);">⚡ Start Agent Tasks</a>
+    </div>`;
+  renderTasks();
+  document.getElementById('tasksGrid').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function logout(){ user=null; xp=0; completedTasks.clear(); location.reload(); }
+function promptLogin(){ toast('👋 Please connect an account first!','er'); document.getElementById('loginCard').scrollIntoView({behavior:'smooth',block:'center'}); }
+
+/* ── TASK MODAL ─────────────────────────────────────────────────── */
+function openTask(id){
+  if(!user){promptLogin();return;}
+  const t=TASKS.find(x=>x.id===id);
+  if(!t||completedTasks.has(id)) return;
+  currentTaskId=id;
+  document.getElementById('taskModalIcon').textContent=t.icon;
+  document.getElementById('taskModalTitle').textContent=t.title;
+  document.getElementById('taskModalDesc').textContent=`Complete the steps below to earn ${t.reward} + ${t.xp} XP`;
+  document.getElementById('taskModalSteps').innerHTML=t.steps.map((s,i)=>`
+    <div class="tms-item">
+      <div class="tms-num">${i+1}</div>
+      <span>${s}</span>
+    </div>`).join('');
+  document.getElementById('taskOverlay').classList.add('open');
+}
+function completeTask(){
+  if(!currentTaskId) return;
+  const t=TASKS.find(x=>x.id===currentTaskId);
+  completedTasks.add(currentTaskId);
+  xp+=t.xp;
+  document.getElementById('uPts').textContent=xp+' XP';
+  closeModal('taskOverlay');
+  renderTasks();
+  toast(`🎉 Task "${t.title}" completed! +${t.xp} XP earned.`,'ok');
+  setTimeout(()=>toast(`🎁 ${t.reward} reward is now pending — claim it in the Rewards section.`,'ok'),1400);
+}
+function closeTaskOutside(e){if(e.target===document.getElementById('taskOverlay'))closeModal('taskOverlay');}
+
+/* ── CLAIM MODAL ────────────────────────────────────────────────── */
+function openClaim(name,amount,icon,reqXp){
+  if(!user){promptLogin();return;}
+  if(xp<reqXp){toast(`⚠️ You need ${reqXp} XP to claim this reward. You have ${xp} XP.`,'er');document.getElementById('tasks-section').scrollIntoView({behavior:'smooth'});return;}
+  currentGift={name,amount,icon};
+  document.getElementById('claimIcon').textContent=icon;
+  document.getElementById('claimTitle').textContent='Claim '+name;
+  document.getElementById('claimDesc').textContent=`You are claiming ${amount} on RobinHood Chain. Enter your wallet address below.`;
+  if(user.wallet) document.getElementById('walletInput').value=user.wallet;
+  document.getElementById('claimOverlay').classList.add('open');
+}
+function submitClaim(){
+  const w=document.getElementById('walletInput').value.trim();
+  if(!w||w.length<10){toast('⚠️ Please enter a valid wallet address.','er');return;}
+  const btn=document.querySelector('#claimOverlay .btn-confirm');
+  btn.textContent='⏳ Processing...'; btn.disabled=true;
+  setTimeout(()=>{
+    closeModal('claimOverlay');
+    btn.textContent='🎁 Confirm & Claim Now'; btn.disabled=false;
+    toast(`🎉 ${currentGift.amount} claimed! Arriving in your wallet shortly.`,'ok');
+    setTimeout(()=>toast('🏆 You\'re now on the leaderboard! Check your rank.','ok'),1800);
+  },2000);
+}
+function closeClaimOutside(e){if(e.target===document.getElementById('claimOverlay'))closeModal('claimOverlay');}
+
+/* ── SHARED MODAL CLOSE ─────────────────────────────────────────── */
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+/* ── TOAST ──────────────────────────────────────────────────────── */
+function toast(msg,type='ok'){
+  const c=document.getElementById('toastC');
+  const el=document.createElement('div');
+  el.className='toast '+type; el.textContent=msg; c.appendChild(el);
+  setTimeout(()=>{el.classList.add('fo');setTimeout(()=>el.remove(),350);},4000);
+}
+
+/* ── INIT ────────────────────────────────────────────────────────── */
+renderTasks();
+</script>
+</body>
+</html>
